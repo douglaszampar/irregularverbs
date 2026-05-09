@@ -1,0 +1,395 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Challenge | Complete</title>
+  <style>
+    :root {
+      --bg: #0E1D2E;
+      --text: #F4F4F4;
+      --accent: #FF6400;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(960px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 36px var(--bg);
+    }
+
+    .top {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .logo {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .title {
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 18px;
+      text-align: center;
+      opacity: 0.9;
+      font-size: 1.05rem;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .timer {
+      background: var(--accent);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 10px 14px;
+      border-radius: 999px;
+      min-width: 95px;
+      text-align: center;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 220px;
+      height: 20px;
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    .progress-fill.done {
+      background: var(--text);
+    }
+
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--text);
+      margin-left: auto;
+      font-weight: 600;
+    }
+
+    .notice {
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-left: 6px solid var(--accent);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    .notice a {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: var(--bg);
+    }
+
+    th,
+    td {
+      border: 1px solid var(--text);
+      text-align: center;
+      padding: 10px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    th {
+      background: var(--accent);
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .gap-input {
+      width: 100%;
+      max-width: 220px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid var(--text);
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .gap-input.error {
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .gap-input.correct {
+      border-color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <img class="logo" src="img/logo.png" alt="Teacher Zampar" />
+    </header>
+
+    <h1 class="title">Speed Challenge</h1>
+    <p class="subtitle">Complete the table</p>
+
+    <section class="status">
+      <div id="timer" class="timer">60s</div>
+      <div class="progress-track" aria-label="Barra de progresso do tempo">
+        <div id="timeProgress" class="progress-fill"></div>
+      </div>
+      <button id="resetBtn" class="btn" type="button">Start Again</button>
+      <a class="nav-link" href="index.html">Início</a>
+    </section>
+
+    <div id="registryNotice" class="notice">
+      Nenhum verbo no registro. Para iniciar a atividade, adicione ou suba um registro em
+      <a href="registro.html">Registro</a>.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Base Form</th>
+            <th>Past Simple</th>
+            <th>Past Participle</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="app-data.js"></script>
+  <script>
+    const MAX_ROWS = 10;
+    const GAME_TIME = 60;
+
+    const tableBody = document.getElementById("tableBody");
+    const timerEl = document.getElementById("timer");
+    const timeProgressEl = document.getElementById("timeProgress");
+    const resetBtn = document.getElementById("resetBtn");
+    const registryNotice = document.getElementById("registryNotice");
+
+    let countdown = GAME_TIME;
+    let intervalId = null;
+    let lockedByTime = false;
+
+    function normalize(value) {
+      return value.trim().toLowerCase();
+    }
+
+    function hasRegistry() {
+      return window.AppData.getVerbs().length > 0;
+    }
+
+    function renderRegistryGate() {
+      const enabled = hasRegistry();
+      registryNotice.classList.toggle("show", !enabled);
+      resetBtn.disabled = !enabled;
+      if (!enabled) {
+        clearInterval(intervalId);
+        timerEl.textContent = "--";
+        timeProgressEl.style.width = "0%";
+        tableBody.innerHTML = "";
+      }
+      return enabled;
+    }
+
+    function validateInput(input) {
+      const expected = normalize(input.dataset.expected);
+      const answer = normalize(input.value);
+
+      input.classList.remove("error");
+
+      if (!answer) return false;
+
+      if (!expected.startsWith(answer)) {
+        input.classList.add("error");
+        return false;
+      }
+
+      if (answer === expected) {
+        input.value = input.dataset.expected;
+        input.classList.add("correct");
+        input.disabled = true;
+        window.AppData.incrementCorrect(input.dataset.verbId);
+        return true;
+      }
+
+      return false;
+    }
+
+    function checkWin() {
+      const remaining = tableBody.querySelectorAll("input.gap-input:not(:disabled)");
+      if (!remaining.length) {
+        clearInterval(intervalId);
+        timeProgressEl.classList.add("done");
+      }
+    }
+
+    function lockAllInputs() {
+      tableBody.querySelectorAll("input.gap-input:not(:disabled)").forEach((input) => {
+        input.disabled = true;
+        input.classList.add("error");
+      });
+    }
+
+    function updateTimerText() {
+      timerEl.textContent = `${countdown}s`;
+      const percent = Math.max(0, (countdown / GAME_TIME) * 100);
+      timeProgressEl.style.width = `${percent}%`;
+    }
+
+    function startTimer() {
+      clearInterval(intervalId);
+      countdown = GAME_TIME;
+      lockedByTime = false;
+      timeProgressEl.classList.remove("done");
+      updateTimerText();
+
+      intervalId = setInterval(() => {
+        countdown -= 1;
+        updateTimerText();
+
+        if (countdown <= 0) {
+          clearInterval(intervalId);
+          lockedByTime = true;
+          lockAllInputs();
+        }
+      }, 1000);
+    }
+
+    function buildTable() {
+      tableBody.innerHTML = "";
+      const amount = Math.min(MAX_ROWS, window.AppData.getVerbs().length);
+      const selectedVerbs = window.AppData.selectVerbsByLowestCorrectCount(amount);
+
+      selectedVerbs.forEach((verb, rowIndex) => {
+        const tr = document.createElement("tr");
+        const rowValues = [verb.base, verb.past, verb.participle];
+        const randomGapCol = Math.floor(Math.random() * 3);
+
+        const idx = document.createElement("td");
+        idx.textContent = String(rowIndex + 1);
+        tr.appendChild(idx);
+
+        rowValues.forEach((value, colIndex) => {
+          const td = document.createElement("td");
+
+          if (colIndex === randomGapCol) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "gap-input";
+            input.autocomplete = "off";
+            input.dataset.expected = value;
+            input.dataset.verbId = verb.id;
+
+            input.addEventListener("input", () => {
+              if (lockedByTime) return;
+              validateInput(input);
+              checkWin();
+            });
+
+            input.addEventListener("blur", () => {
+              if (lockedByTime) return;
+              validateInput(input);
+            });
+
+            td.appendChild(input);
+          } else {
+            td.textContent = value;
+          }
+
+          tr.appendChild(td);
+        });
+
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function newGame() {
+      if (!renderRegistryGate()) return;
+      buildTable();
+      startTimer();
+    }
+
+    resetBtn.addEventListener("click", newGame);
+
+    newGame();
+  </script>
+</body>
+</html>

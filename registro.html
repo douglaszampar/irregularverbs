@@ -1,0 +1,288 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro | Speed Challenge</title>
+  <style>
+    :root {
+      --bg: #0E1D2E;
+      --text: #F4F4F4;
+      --accent: #FF6400;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 36px var(--bg);
+    }
+
+    .top {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 8px 0 16px;
+      text-align: center;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .btn.alt {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--text);
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      outline: none;
+    }
+
+    .status {
+      min-height: 24px;
+      padding: 8px 10px;
+      border-left: 4px solid var(--accent);
+      background: var(--bg);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+      background: var(--bg);
+    }
+
+    th,
+    td {
+      border: 1px solid var(--text);
+      text-align: center;
+      padding: 10px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    th {
+      background: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .count {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    #uploadInput {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <img class="logo" src="img/logo.png" alt="Teacher Zampar" />
+    </header>
+
+    <h1>Registro de Verbos</h1>
+
+    <section class="actions">
+      <a class="btn alt" href="index.html">Voltar ao Início</a>
+      <button id="downloadBtn" class="btn" type="button">Baixar Registro</button>
+      <button id="uploadBtn" class="btn" type="button">Subir Registro</button>
+      <input id="uploadInput" type="file" accept="application/json,.json" />
+    </section>
+
+    <form id="addVerbForm" class="add-form">
+      <input id="baseInput" class="input" type="text" placeholder="Base Form (ex.: write)" required />
+      <input id="pastInput" class="input" type="text" placeholder="Past Simple (ex.: wrote)" required />
+      <input id="participleInput" class="input" type="text" placeholder="Past Participle (ex.: written)" required />
+      <button class="btn" type="submit">Adicionar Verbo</button>
+    </form>
+
+    <div id="status" class="status">Use os botões para gerenciar seu registro.</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Base Form</th>
+            <th>Past Simple</th>
+            <th>Past Participle</th>
+            <th>Acertos</th>
+          </tr>
+        </thead>
+        <tbody id="registryBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="app-data.js"></script>
+  <script>
+    const registryBody = document.getElementById("registryBody");
+    const statusEl = document.getElementById("status");
+
+    const downloadBtn = document.getElementById("downloadBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const uploadInput = document.getElementById("uploadInput");
+
+    const addVerbForm = document.getElementById("addVerbForm");
+    const baseInput = document.getElementById("baseInput");
+    const pastInput = document.getElementById("pastInput");
+    const participleInput = document.getElementById("participleInput");
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function renderRegistry() {
+      const rows = window.AppData.getOrderedRegistryRows();
+      registryBody.innerHTML = "";
+
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.index}</td>
+          <td>${row.base}</td>
+          <td>${row.past}</td>
+          <td>${row.participle}</td>
+          <td class="count">${row.correct}</td>
+        `;
+        registryBody.appendChild(tr);
+      });
+
+      if (!rows.length) {
+        setStatus("Registro vazio. Adicione verbos ou suba um arquivo.");
+      }
+    }
+
+    function downloadRegistry() {
+      const data = window.AppData.getExportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const tag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `registro-speed-challenge-${tag}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+      setStatus("Registro baixado com sucesso.");
+    }
+
+    function uploadRegistry(file) {
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const count = window.AppData.importRegistry(parsed);
+          renderRegistry();
+          setStatus(`Registro importado com ${count} verbo(s).`);
+        } catch (_) {
+          setStatus("Arquivo inválido. Use um JSON de registro.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function handleAddVerb(event) {
+      event.preventDefault();
+
+      try {
+        window.AppData.addVerb(baseInput.value, pastInput.value, participleInput.value);
+        addVerbForm.reset();
+        renderRegistry();
+        setStatus("Verbo adicionado ao registro.");
+      } catch (_) {
+        setStatus("Preencha corretamente os três campos para adicionar o verbo.");
+      }
+    }
+
+    downloadBtn.addEventListener("click", downloadRegistry);
+    uploadBtn.addEventListener("click", () => uploadInput.click());
+    uploadInput.addEventListener("change", () => uploadRegistry(uploadInput.files[0]));
+    addVerbForm.addEventListener("submit", handleAddVerb);
+
+    renderRegistry();
+  </script>
+</body>
+</html>

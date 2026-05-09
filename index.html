@@ -1,0 +1,121 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início | Speed Challenge</title>
+  <style>
+    :root {
+      --bg: #0E1D2E;
+      --text: #F4F4F4;
+      --accent: #FF6400;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(860px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 36px var(--bg);
+    }
+
+    .top {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+    }
+
+    p {
+      margin: 0 0 18px;
+      opacity: 0.9;
+      font-size: 1.05rem;
+    }
+
+    .links {
+      display: grid;
+      gap: 12px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .link-btn {
+      display: block;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <img class="logo" src="img/logo.png" alt="Teacher Zampar" />
+    </header>
+
+    <h1>Speed Challenge</h1>
+    <p>Escolha uma opção para começar.</p>
+
+    <section class="links">
+      <a class="link-btn" href="registro.html">Registro</a>
+      <a id="challengeLink" class="link-btn" href="complete.html">Speed Challenge</a>
+    </section>
+
+    <div class="hint">A atividade exige verbos cadastrados no Registro.</div>
+  </main>
+
+  <script src="app-data.js"></script>
+  <script>
+    const challengeLink = document.getElementById("challengeLink");
+
+    challengeLink.addEventListener("click", (event) => {
+      const hasRegistry = window.AppData.getVerbs().length > 0;
+      if (!hasRegistry) {
+        event.preventDefault();
+        window.location.href = "registro.html";
+      }
+    });
+  </script>
+</body>
+</html>
